@@ -6,17 +6,25 @@
 <title>오병찬 OH BYUNG CHAN — Portfolio</title>
 <meta name="description" content="기획자 오병찬의 포트폴리오. 호식이두마리치킨·모나미·한국광고PR실학회 공모전 수상작과 돌고래유괴단 프로덕션, Fruity Project 작업 기록.">
 <meta name="author" content="오병찬 (OH BYUNG CHAN)">
-<meta name="theme-color" content="#0e1014">
+<meta name="theme-color" content="#000000">
 <meta property="og:type" content="website">
 <meta property="og:title" content="오병찬 OH BYUNG CHAN — Portfolio">
 <meta property="og:description" content="기획자 오병찬의 포트폴리오. 브랜드와 사람 사이에 작은 변화를 설계합니다.">
 <meta property="og:image" content="./slides/01.webp">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300..800&display=swap">
 <link rel="preload" as="image" href="./slides/01.webp" fetchpriority="high">
 <link rel="stylesheet" href="./style.css">
+<noscript><style>
+  .bar { opacity: 1 !important; transform: none !important; pointer-events: auto !important; }
+  body.hero .bar { opacity: 1 !important; transform: none !important; }
+  .intro__scroll { display: none; }
+</style></noscript>
 </head>
-<body>
+<body class="hero">
 
 <a class="skip" href="#slide-01">본문으로 건너뛰기</a>
 
@@ -68,6 +76,43 @@
 </header>
 
 <main id="top">
+
+  <!-- ================= INTRO HERO ================= -->
+  <section id="intro" aria-label="소개">
+    <div class="intro__glow" aria-hidden="true"></div>
+    <div class="intro__grid" aria-hidden="true"></div>
+    <div class="intro__noise" aria-hidden="true"></div>
+
+    <div class="intro__inner">
+      <p class="intro__kicker">
+        <span class="intro__dot" aria-hidden="true"></span>
+        <span>SHIFT — PORTFOLIO 2026</span>
+      </p>
+
+      <h1 class="intro__name">
+        <span class="intro__surname">OH</span>
+        <span class="intro__given">BYUNG&nbsp;CHAN</span>
+      </h1>
+
+      <p class="intro__desc">브랜드와 사람 사이에 작은 변화를 설계하는 기획자, 오병찬.</p>
+
+      <div class="intro__actions">
+        <button class="btn btn--ghost" id="openContact" type="button" aria-haspopup="dialog" aria-controls="contact">Contact</button>
+        <button class="btn btn--solid" id="goPortfolio" type="button">
+          Portfolio
+          <svg class="btn__arrow" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M8 2.6v9.2M4 8.4l4 3.9 4-3.9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <button class="intro__scroll" id="scrollHint" type="button" aria-label="포트폴리오로 스크롤">
+      <span class="intro__scrollline" aria-hidden="true"></span>
+      <span class="intro__scrolltxt">Scroll</span>
+    </button>
+  </section>
+
+  <!-- ================= PORTFOLIO SLIDES ================= -->
+  <section id="portfolio" aria-label="포트폴리오 슬라이드">
 
   <figure class="slide" id="slide-01" data-n="1">
     <img src="./slides/01.webp" width="2400" height="1350" alt="표지. BYUNG CHAN OH — 오병찬 포트폴리오." loading="eager" fetchpriority="high" decoding="async">
@@ -179,16 +224,54 @@
     <figcaption class="sr-only">감사합니다</figcaption>
   </figure>
 
+  </section>
 </main>
 
 <footer class="foot">
-  <p>© <span id="year">2026</span> OH BYUNG CHAN · <a href="mailto:channe9079@gmail.com">channe9079@gmail.com</a></p>
+  <p>© <span id="year">2026</span> OH BYUNG CHAN · <a href="mailto:channe9079@gmail.com">channe9079@gmail.com</a> · <a href="tel:+821090795845">+82 10 9079 5845</a></p>
 </footer>
+
+<!-- ================= CONTACT MODAL ================= -->
+<div class="cm" id="contact" role="dialog" aria-modal="true" aria-labelledby="cmTitle" aria-describedby="cmDesc">
+  <div class="cm__scrim" data-close tabindex="-1"></div>
+  <div class="cm__panel" role="document">
+    <button class="cm__close" type="button" data-close aria-label="닫기">
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+
+    <p class="cm__eyebrow">Contact</p>
+    <h2 class="cm__title" id="cmTitle">OH<br>BYUNG CHAN</h2>
+    <p class="cm__desc" id="cmDesc">기획자 · IMC / BRAND / PRODUCER</p>
+
+    <dl class="cm__list">
+      <div class="cm__row">
+        <dt>Name</dt>
+        <dd>OH BYUNG CHAN</dd>
+      </div>
+      <div class="cm__row">
+        <dt>Email</dt>
+        <dd><a href="mailto:channe9079@gmail.com">channe9079@gmail.com</a></dd>
+        <button class="cm__copy" type="button" data-copy="channe9079@gmail.com" aria-label="이메일 주소 복사"><span>Copy</span></button>
+      </div>
+      <div class="cm__row">
+        <dt>Phone</dt>
+        <dd><a href="tel:+821090795845">+82 10 9079 5845</a></dd>
+        <button class="cm__copy" type="button" data-copy="+82 10 9079 5845" aria-label="전화번호 복사"><span>Copy</span></button>
+      </div>
+    </dl>
+
+    <p class="cm__foot">Open to IMC · Brand Marketing · Producer roles</p>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <button class="totop" id="totop" type="button" aria-label="맨 위로">
   <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 5l7 7-1.4 1.4L13 8.8V19h-2V8.8L6.4 13.4 5 12z" fill="currentColor"/></svg>
 </button>
 
 <script src="./app.js" defer></script>
+<script src="./hero.js" defer></script>
+<script src="./guard.js" defer></script>
 </body>
 </html>
