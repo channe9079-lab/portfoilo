@@ -194,9 +194,9 @@ body.hero .bar {
   inset: -18%;
   z-index: 0;
   background:
-    radial-gradient(40% 38% at 16% 86%, rgba(43, 42, 224, .40), transparent 66%),
-    radial-gradient(36% 34% at 88% 10%, rgba(123, 47, 201, .34), transparent 68%);
-  filter: blur(34px);
+    radial-gradient(40% 38% at 14% 88%, rgba(43, 42, 224, .52), transparent 64%),
+    radial-gradient(36% 34% at 90% 8%, rgba(123, 47, 201, .44), transparent 66%);
+  filter: blur(40px);
   animation: drift 20s ease-in-out infinite alternate;
 }
 
@@ -286,10 +286,11 @@ body.hero .bar {
 
 .intro__given {
   display: block;
-  font-size: clamp(2.6rem, 12.2vw, 11.2rem);
+  font-size: clamp(2.5rem, 14.2vw, 13rem);
   line-height: .86;
-  letter-spacing: -.048em;
-  padding-bottom: .06em;
+  letter-spacing: -.05em;
+  padding-bottom: .05em;
+  margin-left: -.012em;
   background: linear-gradient(177deg, #ffffff 6%, #ffffff 54%, rgba(206, 205, 255, .62) 100%);
   -webkit-background-clip: text;
   background-clip: text;
@@ -301,12 +302,12 @@ body.hero .bar {
 /* --- description --- */
 
 .intro__desc {
-  max-width: 34ch;
-  margin: clamp(20px, 3.4vh, 34px) 0 0;
-  font-size: clamp(13px, 1.05vw, 15px);
-  line-height: 1.75;
+  max-width: 60ch;
+  margin: clamp(24px, 3.8vh, 38px) 0 0;
+  font-size: clamp(13.5px, 1.05vw, 16px);
+  line-height: 1.7;
   letter-spacing: -.005em;
-  color: rgba(255, 255, 255, .52);
+  color: rgba(255, 255, 255, .58);
   word-break: keep-all;
   animation: rise .95s .38s both cubic-bezier(.2, .8, .2, 1);
 }
@@ -326,14 +327,14 @@ body.hero .bar {
   align-items: center;
   justify-content: center;
   gap: 9px;
-  height: 54px;
-  padding: 0 32px;
+  height: 56px;
+  padding: 0 34px;
   border: 1px solid transparent;
   border-radius: 999px;
   font-family: var(--display);
-  font-size: 14.5px;
+  font-size: 15px;
   font-weight: 500;
-  letter-spacing: .06em;
+  letter-spacing: .05em;
   line-height: 1;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
