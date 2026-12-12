@@ -15,7 +15,9 @@
 
   /* ---------- which slide sits at the reading position ---------- */
   function nearestIndex() {
-    var anchor = window.innerHeight * 0.42 + (window.scrollY || 0);
+    /* reading position: a short band under the top bar, never the middle of a tall screen,
+       so the first slide reads as 1 / 22 on phones where slides are short */
+    var anchor = Math.min(window.innerHeight * 0.42, 240) + (window.scrollY || 0);
     var best = 0;
     var bestDist = Infinity;
     for (var i = 0; i < slides.length; i++) {
