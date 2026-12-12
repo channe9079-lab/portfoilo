@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>mob</title>
+<style>
+  html,body{margin:0;background:#1a1c22}
+  .row{display:flex;gap:10px;padding:10px;align-items:flex-start}
+  .box{position:relative;background:#000;border:1px solid #333;border-radius:6px;overflow:hidden}
+  .box iframe{border:0;display:block}
+  .box b{position:absolute;top:0;left:0;z-index:2;background:#ff0;color:#000;font:11px/1.4 monospace;padding:2px 5px}
+</style></head>
+<body>
+<div class="row">
+  <div class="box"><b id="l1">390 hero</b><iframe id="a" src="./?v=final" width="390" height="844"></iframe></div>
+  <div class="box"><b>390 portfolio (after Portfolio btn)</b><iframe id="b" src="./?v=final" width="390" height="844"></iframe></div>
+</div>
+<script>
+  var b = document.getElementById('b');
+  b.addEventListener('load', function () {
+    setTimeout(function () {
+      var d = b.contentDocument;
+      var btn = d.getElementById('goPortfolio');
+      if (btn) btn.click();
+    }, 800);
+  });
+</script>
+</body></html>
