@@ -21,8 +21,8 @@ Figma 원본 PDF(22장, 1920×1080)를 2400×1350 WebP로 내보내 그대로 �
 | slug | 제목 | 문서 | 페이지 |
 | --- | --- | --- | --- |
 | `hosik` | 호식이두마리치킨 | 호식탐탐 IMC 기획서 | 28 |
-| `monami` | 모나미 | MONA美感 PAC 기획서 | 30 |
-| `delibetter` | 한국광고PR실학회 | DeliBETTER KOSAC 기획서 | 30 |
+| `monami` | 모나미 | MONA美感 IMC 기획서 | 30 |
+| `delibetter` | 한국광고PR실학회 | DeliBETTER IMC 기획서 | 30 |
 | `blueclub-plan` | 경기도시장상권진흥원 · 블루클럽 | 기획서 | 25 |
 | `blueclub-ppm` | 경기도시장상권진흥원 · 블루클럽 | PPM | 24 |
 | `blueclub-conti` | 경기도시장상권진흥원 · 블루클럽 | 콘티 | 10 |
