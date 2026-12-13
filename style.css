@@ -845,6 +845,8 @@ body.hero .totop { opacity: 0 !important; pointer-events: none !important; }
 }
 
 .pm__group .pm__list { margin-top: 8px; }
+/* no subtitle in this panel: keep the same breathing room under the title */
+.pm .cm__title + .pm__group .pm__year { margin-top: clamp(26px, 4vh, 34px); }
 .pm__name {
   display: flex;
   align-items: center;
