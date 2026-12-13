@@ -243,6 +243,7 @@ body:not(.hero) .intro__grid { visibility: hidden; }
   max-width: calc(var(--maxw) + 56px);
   margin: auto;
   padding: 0 28px;
+  animation: nudgeInner 6s cubic-bezier(.4, 0, .2, 1) infinite;
 }
 
 /* --- kicker --- */
@@ -410,47 +411,79 @@ body:not(.hero) .intro__grid { visibility: hidden; }
   position: relative;
   z-index: 3;
   display: flex;
-  align-items: center;
-  gap: 13px;
+  justify-content: center;
   width: 100%;
   max-width: calc(var(--maxw) + 56px);
   margin: 0 auto;
   padding: 0 28px;
   border: 0;
   background: none;
-  color: rgba(255, 255, 255, .38);
+  color: rgba(255, 255, 255, .52);
   font-family: var(--display);
-  font-size: 10px;
+  font-size: 9.5px;
   font-weight: 500;
-  letter-spacing: .3em;
+  letter-spacing: .34em;
   text-transform: uppercase;
   cursor: pointer;
   animation: rise 1s .7s both cubic-bezier(.2, .8, .2, 1);
-  transition: color .3s ease;
+  transition: color .3s ease, opacity .45s ease;
 }
-.intro__scroll:hover { color: rgba(255, 255, 255, .8); }
+.intro__scroll:hover { color: #fff; }
+.intro__scroll:focus-visible { outline: 2px solid rgba(255, 255, 255, .7); outline-offset: 6px; border-radius: 999px; }
 
-.intro__scrollline {
+/* every 6s the hint and the intro drift down a little, then settle back */
+.intro__scrollgroup {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  animation: nudge 6s cubic-bezier(.4, 0, .2, 1) infinite;
+}
+
+.intro__scrolltxt { display: block; }
+
+.intro__scrollchev {
   position: relative;
   display: block;
-  width: 48px;
-  height: 1px;
-  background: rgba(255, 255, 255, .16);
-  overflow: hidden;
+  width: 22px;
+  height: 28px;
 }
-.intro__scrollline::after {
-  content: "";
+.intro__scrollchev svg {
   position: absolute;
-  top: 0; left: 0;
-  width: 22px; height: 1px;
-  background: linear-gradient(90deg, transparent, #fff, transparent);
-  animation: sweep 2.6s cubic-bezier(.6, 0, .3, 1) infinite;
+  left: 0;
+  top: 0;
+  color: #fff;
+  opacity: .2;
+  animation: chev 1.9s cubic-bezier(.4, 0, .2, 1) infinite;
+}
+.intro__scrollchev svg:nth-child(2) { top: 8px; animation-delay: .26s; }
+
+@keyframes chev {
+  0%   { opacity: .12; transform: translateY(-2px); }
+  35%  { opacity: .95; transform: translateY(0); }
+  100% { opacity: .10; transform: translateY(6px); }
 }
 
-@keyframes sweep {
-  0%        { transform: translateX(-24px); }
-  55%, 100% { transform: translateX(52px); }
+@keyframes nudge {
+  0%, 80%   { transform: translateY(0); }
+  86%       { transform: translateY(9px); }
+  92%       { transform: translateY(0); }
+  96%       { transform: translateY(4px); }
+  100%      { transform: translateY(0); }
 }
+
+@keyframes nudgeInner {
+  0%, 80%   { transform: translateY(0); }
+  86%       { transform: translateY(5px); }
+  92%       { transform: translateY(0); }
+  96%       { transform: translateY(2px); }
+  100%      { transform: translateY(0); }
+}
+
+/* once the slides arrive the hint fades and the idle motion stops */
+body:not(.hero) .intro__scroll { opacity: 0; }
+body:not(.hero) .intro__scrollgroup,
+body:not(.hero) .intro__inner { animation-play-state: paused; }
 
 @keyframes rise {
   from { opacity: 0; transform: translateY(20px); }
@@ -1158,7 +1191,8 @@ body.is-guarded .foot {
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .bar__progress, .totop { transition: none; }
-  .intro__glow, .intro__dot, .intro__scrollline::after { animation: none; }
+  .intro__glow, .intro__dot, .intro__scrollchev svg { animation: none; }
+  .intro__inner, .intro__scrollgroup { animation: none; }
   .intro__kicker, .intro__surname, .intro__given, .intro__desc,
   .intro__actions, .intro__scroll { animation: none; }
   .cm__panel { transition: opacity .2s ease; transform: none; }
