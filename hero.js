@@ -39,7 +39,8 @@
   if (goBtn) goBtn.addEventListener('click', goPortfolio);
   if (scrollHint) scrollHint.addEventListener('click', goPortfolio);
 
-  /* ---------------- scroll past ~40% of the intro → glide into the slides ---------------- */
+  /* ---------------- scroll past ~40% of the intro → glide into the slides,
+                      and back up past halfway → glide to the intro ---------------- */
 
   var isAutoScrolling = false;
   var autoTimer = null;
@@ -57,12 +58,12 @@
   window.addEventListener('resize', measure, { passive: true });
   window.addEventListener('orientationchange', measure, { passive: true });
 
-  function snapToPortfolio() {
+  function glideTo(top) {
     isAutoScrolling = true;
     window.clearTimeout(autoTimer);
     autoTimer = window.setTimeout(function () { isAutoScrolling = false; }, 650);
-    /* cached value from measure(): no layout read inside the scroll handler */
-    window.scrollTo({ top: portY, behavior: 'smooth' });
+    /* cached target: no layout read inside the scroll handler */
+    window.scrollTo({ top: top, behavior: 'smooth' });
   }
 
   window.addEventListener('scroll', function () {
@@ -70,13 +71,17 @@
     var dy = y - lastY;
     lastY = y;
 
-    /* only a deliberate downward scroll counts: never pull the page down
-       while the visitor is heading back up, and never twice in a row */
-    if (dy < 2 || isAutoScrolling) return;
+    if (isAutoScrolling || Math.abs(dy) < 2) return;
     if (!introH || !portY || reduced()) return;
     if (body.classList.contains('is-locked')) return;
 
-    if (y >= introH * 0.38 && y < portY - 8) snapToPortfolio();
+    if (dy > 0) {
+      /* heading down past ~38% of the intro → the first slide */
+      if (y >= introH * 0.38 && y < portY - 8) glideTo(portY);
+    } else {
+      /* heading back up past the halfway mark → the intro */
+      if (y > 8 && y <= portY * 0.52) glideTo(0);
+    }
   }, { passive: true });
 
   /* ---------------- top bar appears once the slides arrive ---------------- */
