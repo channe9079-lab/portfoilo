@@ -308,32 +308,45 @@ body:not(.hero) .intro__noise { visibility: hidden; }
 
 .intro__given {
   display: block;
+  position: relative;
+  overflow: hidden;
   font-size: clamp(2.5rem, 14.2vw, 13rem);
   line-height: .86;
   letter-spacing: -.05em;
   padding-bottom: .05em;
   margin-left: -.012em;
-  /* white wordmark, with a lavender sheen that sweeps left → right every 3s */
-  background-image: linear-gradient(105deg,
-    #ffffff 0%, #ffffff 42%,
-    #c9b8ff 47%, #8b76ff 52%, #e6dcff 57%,
-    #ffffff 62%, #ffffff 100%);
-  background-size: 260% 100%;
-  background-position: 100% 0;
-  background-repeat: no-repeat;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  -webkit-text-fill-color: transparent;
-  animation:
-    rise 1.15s .16s both cubic-bezier(.2, .8, .2, 1),
-    givenSheen 3s .9s infinite cubic-bezier(.45, .05, .55, .95);
+  color: #fff;
+  /* opacity-only entrance: a finished transform animation would leave a
+     stacking context and trap ::after's multiply in a smaller group (visible box) */
+  animation: givenFade 1.15s .16s both cubic-bezier(.2, .8, .2, 1);
+}
+
+@keyframes givenFade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* lavender sheen: a soft band slides left → right every 3s.
+   multiply keeps the black hero background black (no box edge), and only
+   transform animates, so iOS Safari composites it on the GPU. */
+.intro__given::after {
+  content: "";
+  position: absolute;
+  inset: -10% -40%;
+  pointer-events: none;
+  background: linear-gradient(105deg,
+    rgba(255, 255, 255, 1) 0%, rgba(255, 255, 255, 1) 38%,
+    #c9b8ff 46%, #8b76ff 50%, #e6dcff 54%,
+    rgba(255, 255, 255, 1) 62%, rgba(255, 255, 255, 1) 100%);
+  mix-blend-mode: multiply;
+  will-change: transform;
+  animation: givenSheen 3s .9s infinite cubic-bezier(.45, .05, .55, .95);
 }
 
 @keyframes givenSheen {
-  0%   { background-position: 100% 0; }
-  34%  { background-position: 0% 0; }
-  100% { background-position: 0% 0; }
+  0%   { transform: translateX(-55%); }
+  38%  { transform: translateX(55%); }
+  100% { transform: translateX(55%); }
 }
 
 /* --- description --- */
