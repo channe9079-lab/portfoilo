@@ -233,23 +233,46 @@
     });
   }
 
+  function scrollY() { return window.pageYOffset || window.scrollY || 0; }
+
+  /* still on the hero, before the first slide comes up */
+  function onHero() {
+    return !tops.length || scrollY() < tops[0] - viewH * 0.35;
+  }
+
+  function toTop() {
+    announceJump();
+    window.scrollTo({
+      top: 0,
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+    });
+  }
+
   document.addEventListener('keydown', function (e) {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     var tag = (e.target && e.target.tagName) || '';
     if (/^(INPUT|SELECT|TEXTAREA)$/.test(tag)) return;
+    /* an open dialog owns the keyboard */
+    if (document.querySelector('.cm.is-open')) return;
 
     switch (e.key) {
       case 'ArrowDown':
       case 'PageDown':
       case 'j':
         e.preventDefault();
-        goTo(nearestIndex() + 1);
+        /* from the hero, the first slide is the next stop, not the second */
+        goTo(onHero() ? 0 : nearestIndex() + 1);
         break;
       case 'ArrowUp':
       case 'PageUp':
       case 'k':
         e.preventDefault();
-        goTo(nearestIndex() - 1);
+        /* from the top of the first slide, go back up to the hero */
+        if (tops.length && nearestIndex() === 0 && scrollY() <= tops[0] + viewH * 0.25) {
+          toTop();
+        } else {
+          goTo(nearestIndex() - 1);
+        }
         break;
       case 'Home':
         e.preventDefault();

@@ -316,6 +316,10 @@ body:not(.hero) .intro__noise { visibility: hidden; }
   padding-bottom: .05em;
   margin-left: -.012em;
   color: #fff;
+  /* the hero behind the name is pure black, so an explicit black backdrop makes
+     ::after's multiply resolve to black outside the glyphs, never a white box
+     (the hero block is an isolated group, so its own black cannot reach in) */
+  background: #000;
   /* opacity-only entrance: a finished transform animation would leave a
      stacking context and trap ::after's multiply in a smaller group (visible box) */
   animation: givenFade 1.15s .16s both cubic-bezier(.2, .8, .2, 1);
