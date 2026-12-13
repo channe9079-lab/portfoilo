@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300..800&display=swap">
 <link rel="preload" as="image" href="./slides/01.webp" fetchpriority="high">
-<link rel="stylesheet" href="./style.css?v=3">
+<link rel="stylesheet" href="./style.css?v=5">
 <noscript><style>
   .bar { opacity: 1 !important; transform: none !important; pointer-events: auto !important; }
   body.hero .bar { opacity: 1 !important; transform: none !important; }
@@ -35,6 +35,7 @@
     <span class="bar__tag">Portfolio</span>
   </div>
   <div class="bar__tools">
+    <button class="bar__proposals" id="openProposalsBar" type="button" aria-haspopup="dialog" aria-controls="proposals">Proposals</button>
     <label class="bar__jump">
       <span class="sr-only">페이지로 이동</span>
       <select id="jump">
@@ -85,6 +86,10 @@
         <button class="btn btn--solid" id="goPortfolio" type="button">
           Portfolio
           <svg class="btn__arrow" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M8 2.6v9.2M4 8.4l4 3.9 4-3.9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button class="btn btn--ghost btn--doc" id="openProposals" type="button" aria-haspopup="dialog" aria-controls="proposals">
+          Proposals
+          <svg class="btn__doc" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M3.6 1.9h5.1L12.4 5.6v8.5H3.6z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M8.5 2.2v3.8h3.6" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M5.6 9.1h4.9M5.6 11.3h3.4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
         </button>
       </div>
     </div>
@@ -248,14 +253,77 @@
   </div>
 </div>
 
+<!-- ================= PROPOSALS MODAL ================= -->
+<div class="cm pm" id="proposals" role="dialog" aria-modal="true" aria-labelledby="pmTitle" aria-describedby="pmDesc">
+  <div class="cm__scrim" data-close tabindex="-1"></div>
+  <div class="cm__panel" role="document">
+    <button class="cm__close" type="button" data-close aria-label="닫기">
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+
+    <p class="cm__eyebrow">Proposals</p>
+    <h2 class="cm__title" id="pmTitle">PROJECT<br>PROPOSALS</h2>
+    <p class="cm__desc" id="pmDesc">공모전 · 프로젝트 기획서 7종 · 웹 뷰어</p>
+
+    <ol class="pm__list">
+      <li class="pm__item">
+        <span class="pm__no">01</span>
+        <span class="pm__body">
+          <span class="pm__name">호식이두마리치킨</span>
+          <span class="pm__kind">호식탐탐 IMC 기획서 · 28p</span>
+        </span>
+        <a class="pm__open" href="./deck.html?id=hosik">열기</a>
+      </li>
+      <li class="pm__item">
+        <span class="pm__no">02</span>
+        <span class="pm__body">
+          <span class="pm__name">모나미</span>
+          <span class="pm__kind">MONA美感 PAC 기획서 · 30p</span>
+        </span>
+        <a class="pm__open" href="./deck.html?id=monami">열기</a>
+      </li>
+      <li class="pm__item">
+        <span class="pm__no">03</span>
+        <span class="pm__body">
+          <span class="pm__name">한국광고PR실학회</span>
+          <span class="pm__kind">DeliBETTER KOSAC 기획서 · 30p</span>
+        </span>
+        <a class="pm__open" href="./deck.html?id=delibetter">열기</a>
+      </li>
+      <li class="pm__item pm__item--multi">
+        <span class="pm__no">04</span>
+        <span class="pm__body">
+          <span class="pm__name">경기도시장상권진흥원</span>
+          <span class="pm__kind">블루클럽 · 기획서 / PPM / 콘티</span>
+          <span class="pm__subs">
+            <a class="pm__open pm__open--sm" href="./deck.html?id=blueclub-plan">기획서</a>
+            <a class="pm__open pm__open--sm" href="./deck.html?id=blueclub-ppm">PPM</a>
+            <a class="pm__open pm__open--sm" href="./deck.html?id=blueclub-conti">콘티</a>
+          </span>
+        </span>
+      </li>
+      <li class="pm__item">
+        <span class="pm__no">05</span>
+        <span class="pm__body">
+          <span class="pm__name">서울청년문화패스</span>
+          <span class="pm__kind">서청패 콘티 및 PPM · 42p</span>
+        </span>
+        <a class="pm__open" href="./deck.html?id=seoulpass">열기</a>
+      </li>
+    </ol>
+
+    <p class="cm__foot">2025 — 2026 contest &amp; project proposals</p>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <button class="totop" id="totop" type="button" aria-label="맨 위로">
   <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 5l7 7-1.4 1.4L13 8.8V19h-2V8.8L6.4 13.4 5 12z" fill="currentColor"/></svg>
 </button>
 
-<script src="./app.js?v=4" defer></script>
-<script src="./hero.js?v=3" defer></script>
-<script src="./guard.js?v=3" defer></script>
+<script src="./app.js?v=5" defer></script>
+<script src="./hero.js?v=5" defer></script>
+<script src="./guard.js?v=5" defer></script>
 </body>
 </html>

@@ -1,0 +1,61 @@
+{
+  "updated": "2026-12-13",
+  "decks": {
+    "hosik": {
+      "title": "호식이두마리치킨",
+      "kind": "호식탐탐 IMC 기획서",
+      "subtitle": "2025 호식이두마리치킨 대학생 마케팅 아이디어 공모전 · 뚫는 순간 탐나는 맛",
+      "pages": 28,
+      "w": 1600,
+      "h": 900
+    },
+    "monami": {
+      "title": "모나미",
+      "kind": "MONA美感 PAC 기획서",
+      "subtitle": "2025 PAC 공모전 · TO REAL LIFE WITH THE SENSES",
+      "pages": 30,
+      "w": 1600,
+      "h": 900
+    },
+    "delibetter": {
+      "title": "한국광고PR실학회",
+      "kind": "DeliBETTER KOSAC 기획서",
+      "subtitle": "스마트 기술을 활용한 안전배달 문화 정착 캠페인 제안",
+      "pages": 30,
+      "w": 1600,
+      "h": 900
+    },
+    "blueclub-plan": {
+      "title": "경기도시장상권진흥원 · 블루클럽",
+      "kind": "기획서",
+      "subtitle": "경기도 전통시장 홍보영상 기획서",
+      "pages": 25,
+      "w": 1600,
+      "h": 900
+    },
+    "blueclub-ppm": {
+      "title": "경기도시장상권진흥원 · 블루클럽",
+      "kind": "PPM",
+      "subtitle": "BLUECLUB Team PPM BOOK",
+      "pages": 24,
+      "w": 1600,
+      "h": 900
+    },
+    "blueclub-conti": {
+      "title": "경기도시장상권진흥원 · 블루클럽",
+      "kind": "콘티",
+      "subtitle": "경기도시장상권진흥원 광고 촬영 콘티",
+      "pages": 10,
+      "w": 1600,
+      "h": 900
+    },
+    "seoulpass": {
+      "title": "서울청년문화패스",
+      "kind": "서청패 콘티 및 PPM",
+      "subtitle": "‘내 비장의 한 패, 서청패’ 1차 시사회",
+      "pages": 42,
+      "w": 1600,
+      "h": 900
+    }
+  }
+}

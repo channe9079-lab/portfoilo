@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>기획서 — 오병찬 OH BYUNG CHAN</title>
+<meta name="description" content="오병찬의 공모전·프로젝트 기획서 웹 뷰어.">
+<meta name="theme-color" content="#000000">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://chan9079.kro.kr/deck.html">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300..800&display=swap">
+<link rel="stylesheet" href="./style.css?v=5">
+</head>
+<body class="deckpage">
+
+<header class="dbar">
+  <a class="dbar__back" href="./index.html#portfolio">
+    <svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true"><path d="M9.6 2.4L4 8l5.6 5.6M4.4 8H13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Portfolio
+  </a>
+  <div class="dbar__meta">
+    <span class="dbar__brand" id="dbrand">기획서</span>
+    <span class="dbar__kind" id="dkind"></span>
+  </div>
+  <div class="dbar__tools">
+    <span class="dbar__count" id="dcount" aria-live="polite">1 / 1</span>
+    <button class="dbar__top" id="dtop" type="button">맨 위로</button>
+  </div>
+  <div class="dbar__progress" id="dprogress" aria-hidden="true"></div>
+</header>
+
+<main class="deck" id="deck" aria-label="기획서 페이지">
+  <div class="deck__state" id="dstate">불러오는 중…</div>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="./deck.js?v=1" defer></script>
+<script src="./guard.js?v=5" defer></script>
+</body>
+</html>

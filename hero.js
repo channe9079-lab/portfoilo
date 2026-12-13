@@ -51,58 +51,70 @@
     onScroll();
   }
 
-  /* ---------------- contact modal ---------------- */
+  /* ---------------- modals (contact · proposals) ---------------- */
 
+  var proposals = document.getElementById('proposals');
+  var activeModal = null;
   var lastFocus = null;
 
-  function focusables() {
-    if (!modal) return [];
+  function focusables(m) {
+    if (!m) return [];
     return Array.prototype.slice.call(
-      modal.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])')
+      m.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])')
     );
   }
 
-  function openModal() {
-    if (!modal) return;
+  function openModal(m) {
+    if (!m) return;
     lastFocus = document.activeElement;
-    modal.classList.add('is-open');
-    modal.setAttribute('aria-hidden', 'false');
+    m.classList.add('is-open');
+    m.setAttribute('aria-hidden', 'false');
     body.classList.add('is-locked');
+    activeModal = m;
     window.setTimeout(function () {
-      var first = modal.querySelector('.cm__close');
+      var first = m.querySelector('.cm__close');
       if (first) first.focus();
     }, 80);
   }
 
-  function closeModal() {
-    if (!modal || !modal.classList.contains('is-open')) return;
-    modal.classList.remove('is-open');
-    modal.setAttribute('aria-hidden', 'true');
+  function closeModal(m) {
+    m = m || activeModal;
+    if (!m || !m.classList.contains('is-open')) return;
+    m.classList.remove('is-open');
+    m.setAttribute('aria-hidden', 'true');
     body.classList.remove('is-locked');
+    if (m === activeModal) activeModal = null;
     if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
 
-  if (openBtn) openBtn.addEventListener('click', openModal);
-  if (modal) {
-    modal.setAttribute('aria-hidden', 'true');
-    modal.addEventListener('click', function (e) {
+  if (openBtn) openBtn.addEventListener('click', function () { openModal(modal); });
+
+  var proposalsBtn = document.getElementById('openProposals');
+  var proposalsBtnBar = document.getElementById('openProposalsBar');
+  if (proposalsBtn) proposalsBtn.addEventListener('click', function () { openModal(proposals); });
+  if (proposalsBtnBar) proposalsBtn.addEventListener('click', function () { openModal(proposals); });
+
+  [modal, proposals].forEach(function (m) {
+    if (!m) return;
+    m.setAttribute('aria-hidden', 'true');
+    m.addEventListener('click', function (e) {
       var t = e.target;
       if (t && t.closest && t.closest('[data-close]')) {
         e.preventDefault();
-        closeModal();
+        closeModal(m);
       }
     });
-  }
+  });
 
   document.addEventListener('keydown', function (e) {
-    if (!modal || !modal.classList.contains('is-open')) return;
+    if (!activeModal) return;
     if (e.key === 'Escape' || e.key === 'Esc') {
       e.preventDefault();
-      closeModal();
+      closeModal(activeModal);
       return;
     }
     if (e.key === 'Tab') {
-      var f = focusables();
+      var f = focusables(activeModal);
       if (!f.length) return;
       var first = f[0], last = f[f.length - 1];
       if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
