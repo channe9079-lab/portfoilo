@@ -785,6 +785,7 @@ body.hero .totop { opacity: 0 !important; pointer-events: none !important; }
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 4px;
   min-width: 58px;
   height: 32px;
   padding: 0 14px;
@@ -801,6 +802,8 @@ body.hero .totop { opacity: 0 !important; pointer-events: none !important; }
 }
 .pm__open:hover { background: #fff; border-color: #fff; color: #000; }
 .pm__open:focus-visible { outline: 2px solid rgba(255, 255, 255, .8); outline-offset: 2px; }
+.pm__ext { opacity: .55; flex: none; transition: opacity .2s ease; }
+.pm__open:hover .pm__ext, .pm__open:focus-visible .pm__ext { opacity: 1; }
 
 .pm__subs { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
 .pm__open--sm { min-width: 0; height: 28px; padding: 0 12px; font-size: 10.5px; }
