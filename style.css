@@ -22,26 +22,22 @@
 
 /* Dark scrollbars — without color-scheme the desktop browser (Chrome/Edge on
    Windows, Safari) paints a light scrollbar track down the right edge. */
-::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
-  background: #000000;
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, .22);
+  border-radius: 999px;
 }
 ::-webkit-scrollbar-track {
   background: #000000;
 }
-::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, .22);
-  border: 2px solid #000000;
-  border-radius: 999px;
-  background-clip: padding-box;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, .38);
-  background-clip: padding-box;
-}
-::-webkit-scrollbar-corner {
-  background: #000000;
+
+/* the page itself has no scrollbar strip at all, so the hero glow runs to the
+   very edge of the screen; wheel / touch / trackpad / keyboard scrolling is
+   untouched (inner panels such as the contact sheet keep their own bar) */
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 html {
@@ -50,7 +46,8 @@ html {
   -webkit-text-size-adjust: 100%;
   overflow-x: clip;
   scrollbar-color: rgba(255, 255, 255, .22) #000000;
-  scrollbar-width: thin;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 
 body {
@@ -71,7 +68,8 @@ body {
   user-select: none;
   -webkit-touch-callout: none;
   scrollbar-color: rgba(255, 255, 255, .22) #000000;
-  scrollbar-width: thin;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 
 img {
@@ -828,6 +826,44 @@ body.hero .totop { opacity: 0 !important; pointer-events: none !important; }
 }
 
 .pm__body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+
+/* year groups: 2025 / 2026 */
+.pm__group + .pm__group { margin-top: clamp(24px, 3.4vh, 30px); }
+
+.pm__year {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: clamp(20px, 3vh, 28px) 0 0;
+  font-family: var(--display);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: .26em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, .5);
+}
+.pm__year::after {
+  content: "";
+  flex: 1 1 auto;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, 0));
+}
+
+.pm__group .pm__list { margin-top: 8px; }
+
+.pm__award {
+  align-self: flex-start;
+  margin-top: 4px;
+  padding: 2px 8px;
+  border: 1px solid rgba(123, 47, 201, .5);
+  border-radius: 999px;
+  background: rgba(43, 42, 224, .14);
+  color: rgba(214, 206, 255, .92);
+  font-size: 10px;
+  letter-spacing: .02em;
+  line-height: 1.6;
+  word-break: keep-all;
+}
 .pm__name {
   font-family: var(--display);
   font-size: 15px;
