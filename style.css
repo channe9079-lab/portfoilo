@@ -418,11 +418,11 @@ body:not(.hero) .intro__grid { visibility: hidden; }
   padding: 0 28px;
   border: 0;
   background: none;
-  color: rgba(255, 255, 255, .52);
+  color: rgba(255, 255, 255, .62);
   font-family: var(--display);
-  font-size: 9.5px;
+  font-size: 10.5px;
   font-weight: 500;
-  letter-spacing: .34em;
+  letter-spacing: .32em;
   text-transform: uppercase;
   cursor: pointer;
   animation: rise 1s .7s both cubic-bezier(.2, .8, .2, 1);
@@ -445,18 +445,20 @@ body:not(.hero) .intro__grid { visibility: hidden; }
 .intro__scrollchev {
   position: relative;
   display: block;
-  width: 22px;
-  height: 28px;
+  width: 24px;
+  height: 31px;
 }
 .intro__scrollchev svg {
   position: absolute;
   left: 0;
   top: 0;
+  width: 24px;
+  height: 24px;
   color: #fff;
   opacity: .2;
   animation: chev 1.9s cubic-bezier(.4, 0, .2, 1) infinite;
 }
-.intro__scrollchev svg:nth-child(2) { top: 8px; animation-delay: .26s; }
+.intro__scrollchev svg:nth-child(2) { top: 9px; animation-delay: .26s; }
 
 @keyframes chev {
   0%   { opacity: .12; transform: translateY(-2px); }
