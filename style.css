@@ -408,18 +408,20 @@ body:not(.hero) .intro__grid { visibility: hidden; }
 .btn--solid:hover .btn__arrow { transform: translateY(2.5px); }
 .btn:active { transform: translateY(0) scale(.985); }
 
-/* hero buttons — one white glass material for Contact · Portfolio · Proposals
-   (flat translucency only: no backdrop blur, so it costs nothing while scrolling) */
+/* hero buttons — one dark-glass material for Contact · Portfolio · Proposals.
+   The fill is nearly opaque on purpose: at low alpha the intro grid lines showed
+   through the pill as a faint inner rectangle. No blur, so it costs nothing
+   while scrolling. */
 .intro__actions .btn {
   color: #fff;
-  background: rgba(255, 255, 255, .12);
-  border: 1px solid rgba(255, 255, 255, .28);
+  background: rgba(28, 28, 36, .92);
+  border: 1px solid rgba(255, 255, 255, .32);
   box-shadow: none;
 }
 .intro__actions .btn:hover {
   color: #fff;
-  background: rgba(255, 255, 255, .20);
-  border-color: rgba(255, 255, 255, .46);
+  background: rgba(44, 44, 56, .95);
+  border-color: rgba(255, 255, 255, .52);
   transform: translateY(-2px);
   box-shadow: 0 18px 42px -20px rgba(122, 110, 255, .55);
 }
