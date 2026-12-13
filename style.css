@@ -1288,6 +1288,11 @@ body.is-guarded .foot {
   .dbar__count { font-size: 10.5px; }
   .dbar__back--alt { padding: 0 7px; font-size: 9px; letter-spacing: .02em; }
   .dbar__nav { gap: 4px; }
+  /* keep the deck title readable: back arrow alone, and the page counter
+     already sits on every page as the n / total caption */
+  .dbar__back-label { display: none; }
+  .dbar__back { gap: 0; padding: 0 9px; }
+  .dbar__count { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
