@@ -267,7 +267,9 @@
   measure();
 
   if (location.hash) {
-    var start = document.getElementById(location.hash.slice(1));
+    var hashId = location.hash.slice(1);
+    /* dialogs are opened by hero.js; do not scroll to them */
+    var start = (hashId === 'proposals' || hashId === 'contact') ? null : document.getElementById(hashId);
     if (start) {
       var img = start.querySelector('img');
       if (img) img.loading = 'eager';

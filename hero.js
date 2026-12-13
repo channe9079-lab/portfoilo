@@ -144,6 +144,10 @@
     body.classList.remove('is-locked');
     if (m === activeModal) activeModal = null;
     if (lastFocus && lastFocus.focus) lastFocus.focus();
+    /* drop #proposals / #contact so a reload starts on the page, not the dialog */
+    if (location.hash === '#proposals' || location.hash === '#contact') {
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (err) {}
+    }
   }
 
   if (openBtn) openBtn.addEventListener('click', function () { openModal(modal); });
@@ -164,6 +168,15 @@
       }
     });
   });
+
+  /* deep link: index.html#proposals / #contact opens that dialog */
+  function openFromHash() {
+    var h = (location.hash || '').replace(/^#/, '');
+    if (h === 'proposals' && proposals) openModal(proposals);
+    else if (h === 'contact' && modal) openModal(modal);
+  }
+  window.addEventListener('hashchange', openFromHash);
+  openFromHash();
 
   document.addEventListener('keydown', function (e) {
     if (!activeModal) return;

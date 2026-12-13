@@ -201,10 +201,10 @@
     deck.appendChild(frag);
 
     var end = document.createElement('p');
-    end.className = 'deck__state';
+    end.className = 'deck__state deck__end';
     end.style.minHeight = '0';
-    end.style.padding = '26px 0 10px';
-    end.innerHTML = '<a href="./index.html">← MAIN으로 돌아가기</a>';
+    end.innerHTML = '<a href="./index.html">← MAIN으로 돌아가기</a>' +
+      '<a href="./index.html#proposals">Proposals 목록 →</a>';
     deck.appendChild(end);
 
     measure();

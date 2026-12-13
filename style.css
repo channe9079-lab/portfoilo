@@ -1091,6 +1091,17 @@ body.is-guarded .deck { filter: blur(28px); }
 }
 .deck__state a { color: #fff; text-decoration: none; border-bottom: 1px solid rgba(255, 255, 255, .3); }
 
+/* end of a deck: main and proposals side by side */
+.deck__end {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 10px 26px;
+  padding: 28px 0 36px;
+}
+.deck__end a { display: inline-block; padding: 3px 0; }
+
 /* ---------------- toast ---------------- */
 
 .toast {
