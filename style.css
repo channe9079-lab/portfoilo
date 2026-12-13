@@ -204,8 +204,7 @@ body.hero .bar {
 
 /* keep the expensive hero blur layers off the compositor once the slides arrive */
 body:not(.hero) .intro__glow { animation-play-state: paused; }
-body:not(.hero) .intro__noise,
-body:not(.hero) .intro__grid { visibility: hidden; }
+body:not(.hero) .intro__noise { visibility: hidden; }
 
 #intro {
   position: relative;
@@ -220,7 +219,6 @@ body:not(.hero) .intro__grid { visibility: hidden; }
 }
 
 .intro__glow,
-.intro__grid,
 .intro__noise {
   position: absolute;
   inset: 0;
@@ -235,17 +233,6 @@ body:not(.hero) .intro__grid { visibility: hidden; }
   background:
     radial-gradient(40% 38% at 14% 88%, rgba(43, 42, 224, .52), transparent 64%),
     radial-gradient(36% 34% at 90% 8%, rgba(123, 47, 201, .44), transparent 66%);
-}
-
-.intro__grid {
-  z-index: 1;
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, .055) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, .045) 1px, transparent 1px);
-  background-size: 96px 96px;
-  background-position: center;
-  -webkit-mask-image: radial-gradient(115% 85% at 50% 46%, #000 8%, rgba(0, 0, 0, .30) 58%, transparent 84%);
-  mask-image: radial-gradient(115% 85% at 50% 46%, #000 8%, rgba(0, 0, 0, .30) 58%, transparent 84%);
 }
 
 .intro__noise {
