@@ -24,6 +24,31 @@
   var docSpan = 1;
   var viewH = 0;
 
+  /* ---------- reload / bfcache: always start from page 1 ---------- */
+
+  if ('scrollRestoration' in history) {
+    try { history.scrollRestoration = 'manual'; } catch (e) {}
+  }
+
+  var reloaded = false;
+  (function startAtTop() {
+    var nav = null;
+    try { nav = performance.getEntriesByType('navigation')[0]; } catch (e) { nav = null; }
+    reloaded = !!nav && nav.type === 'reload';
+
+    function reset() {
+      if (location.hash && history.replaceState) {
+        history.replaceState(null, '', location.pathname + location.search);
+      }
+      window.scrollTo(0, 0);
+    }
+
+    if (reloaded) reset();
+    window.addEventListener('pageshow', function (e) {
+      if (e.persisted) window.setTimeout(reset, 0);
+    });
+  })();
+
   function fail(msg) {
     if (!deck) return;
     deck.innerHTML = '';
@@ -72,24 +97,12 @@
     return i;
   }
 
-  var hashTimer = null;
-
-  function scheduleHash(n) {
-    if (!history.replaceState) return;
-    if (location.hash === '#p' + n) return;
-    window.clearTimeout(hashTimer);
-    hashTimer = window.setTimeout(function () {
-      history.replaceState(null, '', '#p' + n);
-    }, 220);
-  }
-
   function render() {
     if (!pages.length) return;
     var i = nearestIndex();
     if (i !== current) {
       current = i;
       if (countEl) countEl.innerHTML = '<b>' + (i + 1) + '</b> / ' + total;
-      scheduleHash(i + 1);
     }
     var y = window.pageYOffset || window.scrollY || 0;
     var pct = docSpan > 0 ? Math.min(1, Math.max(0, y / docSpan)) : 0;
@@ -194,7 +207,7 @@
 
     measure();
 
-    if (location.hash && /^#p\d+$/.test(location.hash)) {
+    if (!reloaded && location.hash && /^#p\d+$/.test(location.hash)) {
       var target = document.getElementById(location.hash.slice(1));
       if (target) window.requestAnimationFrame(function () {
         target.scrollIntoView({ block: 'start' });

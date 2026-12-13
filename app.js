@@ -14,6 +14,30 @@
   var year = document.getElementById('year');
   if (year) year.textContent = new Date().getFullYear();
 
+  /* ---------- reload / bfcache: always come back to the intro, never mid-page ---------- */
+
+  if ('scrollRestoration' in history) {
+    try { history.scrollRestoration = 'manual'; } catch (e) {}
+  }
+
+  (function startAtTop() {
+    var nav = null;
+    try { nav = performance.getEntriesByType('navigation')[0]; } catch (e) { nav = null; }
+    var isReload = !!nav && nav.type === 'reload';
+
+    function reset() {
+      if (location.hash && history.replaceState) {
+        history.replaceState(null, '', location.pathname + location.search);
+      }
+      window.scrollTo(0, 0);
+    }
+
+    if (isReload) reset();
+    window.addEventListener('pageshow', function (e) {
+      if (e.persisted) window.setTimeout(reset, 0);
+    });
+  })();
+
   /* ---------- cached geometry ---------- */
 
   var tops = [];
@@ -81,19 +105,6 @@
     return pick;
   }
 
-  /* ---------- URL hash: write it once the scroll settles (iOS jank) ---------- */
-
-  var hashTimer = null;
-
-  function scheduleHash(id) {
-    if (!history.replaceState) return;
-    if (location.hash === '#' + id) return;
-    window.clearTimeout(hashTimer);
-    hashTimer = window.setTimeout(function () {
-      history.replaceState(null, '', '#' + id);
-    }, 220);
-  }
-
   function render(force) {
     var i = nearestIndex();
     if (i !== current) {
@@ -103,7 +114,6 @@
         var jv = jumpValueFor(i);
         if (jv) jump.value = jv;
       }
-      if (slides[i]) scheduleHash(slides[i].id);
     }
 
     var y = window.pageYOffset || window.scrollY || 0;
