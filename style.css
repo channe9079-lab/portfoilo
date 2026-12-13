@@ -21,9 +21,9 @@
 
 html {
   background: var(--bg);
-  scroll-behavior: smooth;
   scroll-padding-top: calc(var(--bar-h) + 16px);
   -webkit-text-size-adjust: 100%;
+  overflow-x: clip;
 }
 
 body {
@@ -37,6 +37,9 @@ body {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   overflow-y: scroll;
+  overflow-x: clip;
+  -webkit-overflow-scrolling: touch;
+  -webkit-tap-highlight-color: transparent;
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
@@ -81,12 +84,12 @@ body.is-locked { overflow: hidden; }
   position: fixed;
   inset: 0 0 auto 0;
   z-index: 50;
-  height: var(--bar-h);
+  height: calc(var(--bar-h) + env(safe-area-inset-top));
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  padding: 0 18px;
+  padding: env(safe-area-inset-top) max(18px, env(safe-area-inset-right)) 0 max(18px, env(safe-area-inset-left));
   background: rgba(10, 11, 14, .8);
   border-bottom: 1px solid var(--line);
   backdrop-filter: saturate(140%) blur(14px);
@@ -114,6 +117,7 @@ body.hero .bar {
 
 .bar__name { color: var(--ink); font-weight: 500; }
 .bar__name b { font-weight: 800; letter-spacing: .02em; }
+.bar__short { display: none; color: var(--ink); font-weight: 800; letter-spacing: .04em; }
 .bar__sep { width: 1px; height: 12px; background: var(--line); }
 .bar__tag { color: var(--ink-dim); letter-spacing: .18em; }
 
@@ -159,16 +163,24 @@ body.hero .bar {
 
 .bar__progress {
   position: absolute;
-  left: 0; bottom: -1px;
+  left: 0; right: 0; bottom: -1px;
   height: 1.5px;
-  width: 0;
+  width: 100%;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
   background: linear-gradient(90deg, var(--accent-a), var(--accent-b));
-  transition: width .12s linear;
+  transition: transform .12s linear;
+  will-change: transform;
 }
 
 /* ============================================================
    INTRO HERO — full black, oversized wordmark
    ============================================================ */
+
+/* keep the expensive hero blur layers off the compositor once the slides arrive */
+body:not(.hero) .intro__glow { animation-play-state: paused; }
+body:not(.hero) .intro__noise,
+body:not(.hero) .intro__grid { visibility: hidden; }
 
 #intro {
   position: relative;
@@ -454,7 +466,8 @@ main {
   border: 1px solid var(--line);
   border-radius: 4px;
   overflow: hidden;
-  box-shadow: 0 18px 50px -22px rgba(0, 0, 0, .9), 0 2px 10px -6px rgba(0, 0, 0, .6);
+  contain: content;
+  box-shadow: 0 14px 40px -26px rgba(0, 0, 0, .9);
 }
 
 .slide img {
@@ -464,6 +477,27 @@ main {
   aspect-ratio: 16 / 9;
   object-fit: cover;
   background: #000;
+  /* no long-press save / drag / selection on mobile */
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+/* transparent shield above each page: long-press hits this box, never the image,
+   while vertical touch scrolling passes straight through */
+.slide::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: transparent;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  touch-action: pan-y;
 }
 
 .foot {
@@ -484,8 +518,8 @@ main {
 
 .totop {
   position: fixed;
-  right: 18px;
-  bottom: 18px;
+  right: calc(18px + env(safe-area-inset-right));
+  bottom: calc(18px + env(safe-area-inset-bottom));
   z-index: 60;
   width: 42px; height: 42px;
   display: grid;
@@ -538,7 +572,10 @@ body.hero .totop { opacity: 0 !important; pointer-events: none !important; }
   z-index: 1;
   width: min(100%, 470px);
   max-height: calc(100vh - 40px);
+  max-height: min(calc(100vh - 40px), calc(100svh - 40px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
   overflow: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   padding: clamp(26px, 4vw, 42px);
   background: #000;
   color: #fff;
@@ -778,11 +815,11 @@ body.hero .totop { opacity: 0 !important; pointer-events: none !important; }
   position: fixed;
   inset: 0 0 auto 0;
   z-index: 50;
-  height: var(--bar-h);
+  height: calc(var(--bar-h) + env(safe-area-inset-top));
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 0 18px;
+  padding: env(safe-area-inset-top) max(18px, env(safe-area-inset-right)) 0 max(18px, env(safe-area-inset-left));
   background: rgba(10, 11, 14, .86);
   border-bottom: 1px solid var(--line);
   backdrop-filter: saturate(140%) blur(14px);
@@ -865,11 +902,15 @@ body.hero .totop { opacity: 0 !important; pointer-events: none !important; }
 .dbar__progress {
   position: absolute;
   left: 0;
+  right: 0;
   bottom: -1px;
   height: 1.5px;
-  width: 0;
+  width: 100%;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
   background: linear-gradient(90deg, var(--accent-a), var(--accent-b));
-  transition: width .12s linear;
+  transition: transform .12s linear;
+  will-change: transform;
 }
 
 .deck {
@@ -889,22 +930,43 @@ body.hero .totop { opacity: 0 !important; pointer-events: none !important; }
   border: 1px solid var(--line);
   border-radius: 4px;
   overflow: hidden;
-  box-shadow: 0 18px 50px -22px rgba(0, 0, 0, .9), 0 2px 10px -6px rgba(0, 0, 0, .6);
+  contain: content;
+  box-shadow: 0 14px 40px -26px rgba(0, 0, 0, .9);
 }
 
-.deck__page img {
+.deck__page img,
+.deck-slide img {
   display: block;
   width: 100%;
   height: auto;
   aspect-ratio: 16 / 9;
   object-fit: cover;
   background: #000;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+.deck__page::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: transparent;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  touch-action: pan-y;
 }
 
 .deck__no {
   position: absolute;
   right: 9px;
   bottom: 8px;
+  z-index: 2;
   padding: 2px 7px;
   border-radius: 999px;
   background: rgba(0, 0, 0, .45);
@@ -1010,35 +1072,62 @@ body.is-guarded .foot {
 }
 
 @media (max-width: 720px) {
-  /* three hero buttons share one tidy row */
-  .intro__actions { gap: 9px; }
-  .intro__actions .btn { flex: 1 1 0; min-width: 0; padding: 0 10px; gap: 6px; font-size: 13px; letter-spacing: .01em; }
-  .intro__actions .btn svg { width: 11px; height: 11px; }
-
-  .bar__proposals { height: 27px; padding: 0 9px; font-size: 9.5px; letter-spacing: .08em; }
-  #jump { max-width: 118px; }
+  /* compact one-line bar with safe-area padding */
+  .bar {
+    gap: 8px;
+    padding: env(safe-area-inset-top) max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left));
+    background: rgba(8, 9, 12, .94);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .bar__name { display: none; }
+  .bar__short { display: inline; font-size: 11px; }
+  .bar__tools { gap: 7px; flex: 1 1 auto; justify-content: flex-end; min-width: 0; }
+  .bar__proposals { height: 28px; padding: 0 9px; font-size: clamp(9px, 2.4vw, 10px); letter-spacing: .06em; }
+  #jump { max-width: 122px; font-size: 11px; }
   .bar__count { font-size: 10.5px; }
 
+  /* three hero buttons: one row, 48px tall touch targets */
+  .intro__actions { gap: 8px; }
+  .intro__actions .btn { flex: 1 1 0; min-width: 0; height: 48px; min-height: 48px; padding: 0 9px; gap: 5px; font-size: 12.5px; letter-spacing: 0; white-space: nowrap; }
+  .intro__actions .btn svg { width: 11px; height: 11px; flex: none; }
+
+  /* quieter compositing while scrolling */
+  .slide, .deck__page { box-shadow: none; }
+  .intro__glow { filter: blur(26px); }
+
+  /* modals: safe-area aware, scrollable inside 88svh */
+  .cm { padding: calc(10px + env(safe-area-inset-top)) 12px calc(10px + env(safe-area-inset-bottom)); }
+  .cm__panel { border-radius: 18px; max-height: 88vh; max-height: 88svh; }
   .pm .cm__panel { padding: 24px 20px; }
   .pm__item { grid-template-columns: 20px minmax(0, 1fr) auto; gap: 10px; padding: 13px 0; }
   .pm__name { font-size: 14px; }
-  .pm__open { min-width: 0; height: 30px; padding: 0 12px; font-size: 10.5px; }
-  .pm__open--sm { height: 27px; padding: 0 10px; font-size: 10px; }
+  .pm__open { min-width: 0; height: 42px; padding: 0 14px; font-size: 11px; }
+  .pm__open--sm { height: 40px; padding: 0 12px; font-size: 10.5px; }
 
-  .dbar { padding: 0 12px; gap: 8px; }
-  .dbar__back { height: 28px; padding: 0 10px 0 8px; font-size: 10px; }
+  /* deck viewer bar */
+  .dbar {
+    gap: 8px;
+    padding: env(safe-area-inset-top) max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left));
+    background: rgba(8, 9, 12, .94);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .dbar__back { height: 30px; min-height: 30px; padding: 0 10px 0 8px; font-size: 10px; }
   .dbar__kind { display: none; }
   .dbar__brand { font-size: 12px; }
-  .dbar__top { height: 28px; padding: 0 10px; font-size: 10px; }
+  .dbar__top { height: 30px; min-height: 30px; padding: 0 10px; font-size: 10px; }
   .dbar__count { font-size: 11px; }
 
-  .deck { padding: calc(var(--bar-h) + 10px) 0 38px; gap: 8px; }
+  .deck { padding: calc(var(--bar-h) + 10px) 0 calc(38px + env(safe-area-inset-bottom)); gap: 8px; }
   .deck__page { border-radius: 0; border-left: 0; border-right: 0; }
 }
 
 @media (max-width: 400px) {
-  #jump { max-width: 100px; }
-  .bar__proposals { padding: 0 8px; font-size: 9px; letter-spacing: .04em; }
+  #jump { max-width: 104px; }
+  .bar__proposals { padding: 0 7px; font-size: 9px; letter-spacing: .03em; }
+  .intro__actions .btn { font-size: 11.5px; padding: 0 6px; }
+  .intro__actions .btn svg { display: none; }
   .pm__item { grid-template-columns: minmax(0, 1fr) auto; }
   .pm__no { display: none; }
   .dbar__count { font-size: 10.5px; }

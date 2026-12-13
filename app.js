@@ -1,4 +1,5 @@
-/* OH BYUNG CHAN — Portfolio : scroll tracking, jump menu, keyboard nav */
+/* OH BYUNG CHAN — Portfolio : scroll tracking, jump menu, keyboard nav
+   geometry is cached, so scrolling never reads layout */
 (function () {
   'use strict';
 
@@ -8,29 +9,59 @@
   var jump = document.getElementById('jump');
   var totop = document.getElementById('totop');
   var total = slides.length || 22;
-  var current = 0;
+  var current = -1;
 
   var year = document.getElementById('year');
   if (year) year.textContent = new Date().getFullYear();
 
+  /* ---------- cached geometry ---------- */
+
+  var tops = [];
+  var bottoms = [];
+  var docSpan = 1;
+  var viewH = 0;
+
+  function measure() {
+    viewH = window.innerHeight;
+    tops.length = 0;
+    bottoms.length = 0;
+    for (var i = 0; i < slides.length; i++) {
+      var el = slides[i];
+      var t = el.offsetTop;
+      tops.push(t);
+      bottoms.push(t + el.offsetHeight);
+    }
+    docSpan = Math.max(1, document.documentElement.scrollHeight - viewH);
+    render(true);
+  }
+
   /* ---------- which slide sits at the reading position ---------- */
+
   function nearestIndex() {
+    if (!tops.length) return 0;
     /* reading position: a short band under the top bar, never the middle of a tall screen,
        so the first slide reads as 1 / 22 on phones where slides are short */
-    var anchor = Math.min(window.innerHeight * 0.42, 240) + (window.scrollY || 0);
-    var best = 0;
-    var bestDist = Infinity;
-    for (var i = 0; i < slides.length; i++) {
-      var r = slides[i].getBoundingClientRect();
-      var top = r.top + window.scrollY;
-      var bottom = top + r.height;
-      var dist = anchor < top ? top - anchor : (anchor > bottom ? anchor - bottom : 0);
-      if (dist < bestDist) { bestDist = dist; best = i; }
+    var anchor = Math.min(viewH * 0.42, 240) + (window.pageYOffset || window.scrollY || 0);
+
+    if (anchor <= tops[0]) return 0;
+    var lo = 0;
+    var hi = tops.length - 1;
+    while (lo < hi) {
+      var mid = (lo + hi + 1) >> 1;
+      if (tops[mid] <= anchor) lo = mid;
+      else hi = mid - 1;
     }
-    return best;
+    var i = lo;
+    if (i + 1 < tops.length) {
+      var dNext = tops[i + 1] - anchor;
+      var dCur = anchor - bottoms[i];
+      if (dCur > dNext) i++;
+    }
+    return i;
   }
 
   /* ---------- jump menu: nearest listed section at or above this slide ---------- */
+
   var jumpTargets = [];
   if (jump) {
     for (var oi = 0; oi < jump.options.length; oi++) {
@@ -50,7 +81,20 @@
     return pick;
   }
 
-  function render() {
+  /* ---------- URL hash: write it once the scroll settles (iOS jank) ---------- */
+
+  var hashTimer = null;
+
+  function scheduleHash(id) {
+    if (!history.replaceState) return;
+    if (location.hash === '#' + id) return;
+    window.clearTimeout(hashTimer);
+    hashTimer = window.setTimeout(function () {
+      history.replaceState(null, '', '#' + id);
+    }, 220);
+  }
+
+  function render(force) {
     var i = nearestIndex();
     if (i !== current) {
       current = i;
@@ -59,18 +103,19 @@
         var jv = jumpValueFor(i);
         if (jv) jump.value = jv;
       }
-      if (history.replaceState) {
-        history.replaceState(null, '', '#' + slides[i].id);
-      }
+      if (slides[i]) scheduleHash(slides[i].id);
     }
-    var docH = document.documentElement.scrollHeight - window.innerHeight;
-    var pct = docH > 0 ? Math.min(1, Math.max(0, (window.scrollY || 0) / docH)) : 0;
-    if (progress) progress.style.width = (pct * 100).toFixed(2) + '%';
+
+    var y = window.pageYOffset || window.scrollY || 0;
+    var pct = docSpan > 0 ? Math.min(1, Math.max(0, y / docSpan)) : 0;
+    /* transform only: composited, no layout or paint */
+    if (progress) progress.style.transform = 'scaleX(' + pct.toFixed(4) + ')';
 
     if (totop) {
-      if ((window.scrollY || 0) > window.innerHeight * 0.7) totop.classList.add('is-on');
+      if (y > viewH * 0.7) totop.classList.add('is-on');
       else totop.classList.remove('is-on');
     }
+    if (force) return;
   }
 
   var ticking = false;
@@ -84,9 +129,24 @@
   }
 
   window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', onScroll);
+
+  var resizeTimer = null;
+  window.addEventListener('resize', function () {
+    window.clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(function () {
+      measure();
+      onScroll();
+    }, 160);
+  });
+
+  window.addEventListener('orientationchange', function () {
+    window.setTimeout(measure, 260);
+  });
+
+  window.addEventListener('load', measure);
 
   /* ---------- jump menu ---------- */
+
   if (jump) {
     jump.addEventListener('change', function () {
       var target = document.getElementById(jump.value);
@@ -98,6 +158,7 @@
   }
 
   /* ---------- back to top ---------- */
+
   if (totop) {
     totop.addEventListener('click', function () {
       var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -106,6 +167,7 @@
   }
 
   /* ---------- keyboard: slide by slide ---------- */
+
   function goTo(i) {
     var n = Math.max(0, Math.min(slides.length - 1, i));
     slides[n].scrollIntoView({
@@ -144,6 +206,9 @@
   });
 
   /* ---------- boot ---------- */
+
+  measure();
+
   if (location.hash) {
     var start = document.getElementById(location.hash.slice(1));
     if (start) {
@@ -151,8 +216,10 @@
       if (img) img.loading = 'eager';
       window.requestAnimationFrame(function () {
         start.scrollIntoView({ block: 'start' });
+        measure();
       });
     }
   }
-  render();
+
+  render(true);
 })();

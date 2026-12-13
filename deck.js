@@ -1,5 +1,6 @@
 /* OH BYUNG CHAN — proposal deck viewer
-   deck.html?id={slug} → decks/{slug}/01.webp ... built from decks/manifest.json */
+   deck.html?id={slug} → decks/{slug}/01.webp ... built from decks/manifest.json
+   geometry is cached, so scrolling never reads layout */
 (function () {
   'use strict';
 
@@ -16,8 +17,12 @@
   slug = slug.replace(/[^a-z0-9-]/gi, '');
 
   var pages = [];
+  var tops = [];
+  var bottoms = [];
   var total = 0;
-  var current = 0;
+  var current = -1;
+  var docSpan = 1;
+  var viewH = 0;
 
   function fail(msg) {
     if (!deck) return;
@@ -30,6 +35,115 @@
   }
 
   function pad(n) { return n < 10 ? '0' + n : '' + n; }
+
+  /* ---------- cached geometry ---------- */
+
+  function measure() {
+    viewH = window.innerHeight;
+    tops.length = 0;
+    bottoms.length = 0;
+    for (var i = 0; i < pages.length; i++) {
+      var el = pages[i];
+      var t = el.offsetTop;
+      tops.push(t);
+      bottoms.push(t + el.offsetHeight);
+    }
+    docSpan = Math.max(1, document.documentElement.scrollHeight - viewH);
+    render();
+  }
+
+  function nearestIndex() {
+    if (!tops.length) return 0;
+    var anchor = (window.pageYOffset || window.scrollY || 0) + viewH * 0.3;
+    if (anchor <= tops[0]) return 0;
+    var lo = 0;
+    var hi = tops.length - 1;
+    while (lo < hi) {
+      var mid = (lo + hi + 1) >> 1;
+      if (tops[mid] <= anchor) lo = mid;
+      else hi = mid - 1;
+    }
+    var i = lo;
+    if (i + 1 < tops.length) {
+      var dNext = tops[i + 1] - anchor;
+      var dCur = anchor - bottoms[i];
+      if (dCur > dNext) i++;
+    }
+    return i;
+  }
+
+  var hashTimer = null;
+
+  function scheduleHash(n) {
+    if (!history.replaceState) return;
+    if (location.hash === '#p' + n) return;
+    window.clearTimeout(hashTimer);
+    hashTimer = window.setTimeout(function () {
+      history.replaceState(null, '', '#p' + n);
+    }, 220);
+  }
+
+  function render() {
+    if (!pages.length) return;
+    var i = nearestIndex();
+    if (i !== current) {
+      current = i;
+      if (countEl) countEl.innerHTML = '<b>' + (i + 1) + '</b> / ' + total;
+      scheduleHash(i + 1);
+    }
+    var y = window.pageYOffset || window.scrollY || 0;
+    var pct = docSpan > 0 ? Math.min(1, Math.max(0, y / docSpan)) : 0;
+    if (progEl) progEl.style.transform = 'scaleX(' + pct.toFixed(4) + ')';
+  }
+
+  var ticking = false;
+
+  function onScroll() {
+    if (ticking) return;
+    ticking = true;
+    window.requestAnimationFrame(function () { ticking = false; render(); });
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  var resizeTimer = null;
+  window.addEventListener('resize', function () {
+    window.clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(function () { measure(); onScroll(); }, 160);
+  });
+  window.addEventListener('orientationchange', function () {
+    window.setTimeout(measure, 260);
+  });
+  window.addEventListener('load', measure);
+
+  if (topBtn) {
+    topBtn.addEventListener('click', function () {
+      var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+    });
+  }
+
+  /* ---------- keyboard: page by page ---------- */
+  document.addEventListener('keydown', function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    var tag = (e.target && e.target.tagName) || '';
+    if (/^(INPUT|SELECT|TEXTAREA)$/.test(tag)) return;
+    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === 'j') {
+      e.preventDefault();
+      var n = Math.min(pages.length - 1, nearestIndex() + 1);
+      if (pages[n]) pages[n].scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+    } else if (e.key === 'ArrowUp' || e.key === 'PageUp' || e.key === 'k') {
+      e.preventDefault();
+      var p = Math.max(0, nearestIndex() - 1);
+      if (pages[p]) pages[p].scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+    }
+  });
+
+  /* ---------- build ---------- */
 
   function build(info) {
     total = info.pages;
@@ -78,81 +192,19 @@
     end.innerHTML = '기획서 끝 · <a href="./index.html#portfolio">Portfolio로 돌아가기</a>';
     deck.appendChild(end);
 
-    render();
-  }
+    measure();
 
-  /* ---------- reading position ---------- */
-  function barH() {
-    var bar = document.querySelector('.dbar');
-    return bar ? bar.getBoundingClientRect().height : 52;
-  }
-
-  function nearestIndex() {
-    var anchor = barH() + 36 + (window.scrollY || 0);
-    var best = 0;
-    var bestDist = Infinity;
-    for (var i = 0; i < pages.length; i++) {
-      var r = pages[i].getBoundingClientRect();
-      var top = r.top + window.scrollY;
-      var bottom = top + r.height;
-      var dist = anchor < top ? top - anchor : (anchor > bottom ? anchor - bottom : 0);
-      if (dist < bestDist) { bestDist = dist; best = i; }
+    if (location.hash && /^#p\d+$/.test(location.hash)) {
+      var target = document.getElementById(location.hash.slice(1));
+      if (target) window.requestAnimationFrame(function () {
+        target.scrollIntoView({ block: 'start' });
+        measure();
+      });
     }
-    return best;
   }
-
-  var ticking = false;
-
-  function render() {
-    if (!pages.length) return;
-    var i = nearestIndex();
-    if (i !== current) {
-      current = i;
-      if (countEl) countEl.innerHTML = '<b>' + (i + 1) + '</b> / ' + total;
-      if (history.replaceState) history.replaceState(null, '', '#p' + (i + 1));
-    }
-    var docH = document.documentElement.scrollHeight - window.innerHeight;
-    var pct = docH > 0 ? Math.min(1, Math.max(0, (window.scrollY || 0) / docH)) : 0;
-    if (progEl) progEl.style.width = (pct * 100).toFixed(2) + '%';
-  }
-
-  function onScroll() {
-    if (ticking) return;
-    ticking = true;
-    window.requestAnimationFrame(function () { ticking = false; render(); });
-  }
-
-  window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', onScroll);
-
-  if (topBtn) {
-    topBtn.addEventListener('click', function () {
-      var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
-    });
-  }
-
-  /* ---------- keyboard: page by page ---------- */
-  document.addEventListener('keydown', function (e) {
-    if (e.metaKey || e.ctrlKey || e.altKey) return;
-    var tag = (e.target && e.target.tagName) || '';
-    if (/^(INPUT|SELECT|TEXTAREA)$/.test(tag)) return;
-    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === 'j') {
-      e.preventDefault();
-      var n = Math.min(pages.length - 1, nearestIndex() + 1);
-      if (pages[n]) pages[n].scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
-    } else if (e.key === 'ArrowUp' || e.key === 'PageUp' || e.key === 'k') {
-      e.preventDefault();
-      var p = Math.max(0, nearestIndex() - 1);
-      if (pages[p]) pages[p].scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
-    } else if (e.key === 'Home') {
-      e.preventDefault();
-      window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
-    }
-  });
 
   /* ---------- boot ---------- */
+
   if (!slug) { fail('기획서를 찾을 수 없습니다.'); return; }
 
   if (!window.fetch) { fail('이 브라우저에서는 기획서를 열 수 없습니다.'); return; }

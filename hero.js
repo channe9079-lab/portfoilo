@@ -92,7 +92,7 @@
   var proposalsBtn = document.getElementById('openProposals');
   var proposalsBtnBar = document.getElementById('openProposalsBar');
   if (proposalsBtn) proposalsBtn.addEventListener('click', function () { openModal(proposals); });
-  if (proposalsBtnBar) proposalsBtn.addEventListener('click', function () { openModal(proposals); });
+  if (proposalsBtnBar) proposalsBtnBar.addEventListener('click', function () { openModal(proposals); });
 
   [modal, proposals].forEach(function (m) {
     if (!m) return;

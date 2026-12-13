@@ -114,6 +114,15 @@
     hideContent();
   });
 
+  /* iOS / Android: app switcher, tab switch, back-forward cache, app going away */
+  window.addEventListener('pagehide', function () {
+    body.classList.add('is-guarded');
+  });
+
+  window.addEventListener('freeze', function () {
+    body.classList.add('is-guarded');
+  });
+
   window.addEventListener('focus', showContent);
   window.addEventListener('pageshow', showContent);
 
