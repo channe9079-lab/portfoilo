@@ -921,6 +921,13 @@ body.hero .totop { opacity: 0 !important; pointer-events: none !important; }
   border-bottom: 1px solid var(--line);
 }
 
+.dbar__nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
 .dbar__back {
   display: inline-flex;
   align-items: center;
@@ -939,6 +946,8 @@ body.hero .totop { opacity: 0 !important; pointer-events: none !important; }
 }
 .dbar__back:hover { background: #fff; border-color: #fff; color: #000; }
 .dbar__back:focus-visible { outline: 2px solid var(--accent-a); outline-offset: 2px; }
+/* secondary: proposals list */
+.dbar__back--alt { padding: 0 12px; color: rgba(255, 255, 255, .5); letter-spacing: .07em; }
 
 .dbar__meta {
   display: flex;
@@ -1226,6 +1235,8 @@ body.is-guarded .foot {
     -webkit-backdrop-filter: none;
   }
   .dbar__back { height: 30px; min-height: 30px; padding: 0 10px 0 8px; font-size: 10px; }
+  .dbar__nav { gap: 5px; }
+  .dbar__back--alt { padding: 0 9px; font-size: 9.5px; letter-spacing: .04em; }
   .dbar__kind { display: none; }
   .dbar__brand { font-size: 12px; }
   .dbar__top { height: 30px; min-height: 30px; padding: 0 10px; font-size: 10px; }
@@ -1243,6 +1254,8 @@ body.is-guarded .foot {
   .pm__item { grid-template-columns: minmax(0, 1fr) auto; }
   .pm__no { display: none; }
   .dbar__count { font-size: 10.5px; }
+  .dbar__back--alt { padding: 0 7px; font-size: 9px; letter-spacing: .02em; }
+  .dbar__nav { gap: 4px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
