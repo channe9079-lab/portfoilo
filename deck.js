@@ -170,6 +170,8 @@
       var fig = document.createElement('figure');
       fig.className = 'deck__page';
       fig.id = 'p' + i;
+      /* page ratio comes from the manifest so portrait-ish decks are not stretched */
+      fig.style.setProperty('--ar', (info.w || 16) + ' / ' + (info.h || 9));
 
       var img = document.createElement('img');
       img.src = './decks/' + slug + '/' + pad(i) + '.webp?v=2';

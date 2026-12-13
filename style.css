@@ -1045,6 +1045,11 @@ body.hero .totop { opacity: 0 !important; pointer-events: none !important; }
   pointer-events: none;
 }
 
+/* a deck whose pages are not 16:9 (e.g. brief boards) keeps its own ratio,
+   set inline by deck.js from the manifest w/h */
+.deck__page { aspect-ratio: var(--ar, 16 / 9); }
+.deck__page img { aspect-ratio: var(--ar, 16 / 9); object-fit: contain; }
+
 .deck__page::after {
   content: "";
   position: absolute;
