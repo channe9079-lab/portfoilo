@@ -202,7 +202,7 @@
     end.className = 'deck__state';
     end.style.minHeight = '0';
     end.style.padding = '26px 0 10px';
-    end.innerHTML = '기획서 끝 · <a href="./index.html#portfolio">Portfolio로 돌아가기</a>';
+    end.innerHTML = '<a href="./index.html">← MAIN으로 돌아가기</a>';
     deck.appendChild(end);
 
     measure();

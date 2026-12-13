@@ -4,6 +4,7 @@
    ============================================================ */
 
 :root {
+  color-scheme: dark;
   --bg: #000;
   --bg-soft: #0e1014;
   --ink: #e9eaee;
@@ -19,11 +20,37 @@
 
 * { box-sizing: border-box; }
 
+/* Dark scrollbars — without color-scheme the desktop browser (Chrome/Edge on
+   Windows, Safari) paints a light scrollbar track down the right edge. */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+  background: #000000;
+}
+::-webkit-scrollbar-track {
+  background: #000000;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, .22);
+  border: 2px solid #000000;
+  border-radius: 999px;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, .38);
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-corner {
+  background: #000000;
+}
+
 html {
-  background: var(--bg);
+  background-color: #000;
   scroll-padding-top: calc(var(--bar-h) + 16px);
   -webkit-text-size-adjust: 100%;
   overflow-x: clip;
+  scrollbar-color: rgba(255, 255, 255, .22) #000000;
+  scrollbar-width: thin;
 }
 
 body {
@@ -43,6 +70,8 @@ body {
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
+  scrollbar-color: rgba(255, 255, 255, .22) #000000;
+  scrollbar-width: thin;
 }
 
 img {
