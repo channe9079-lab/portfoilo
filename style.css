@@ -119,10 +119,8 @@ body.is-locked { overflow: hidden; }
   justify-content: space-between;
   gap: 14px;
   padding: env(safe-area-inset-top) max(18px, env(safe-area-inset-right)) 0 max(18px, env(safe-area-inset-left));
-  background: rgba(10, 11, 14, .8);
+  background: rgba(8, 8, 12, .94);
   border-bottom: 1px solid var(--line);
-  backdrop-filter: saturate(140%) blur(14px);
-  -webkit-backdrop-filter: saturate(140%) blur(14px);
   transition: opacity .45s ease, transform .55s cubic-bezier(.2, .8, .2, 1);
 }
 
@@ -234,16 +232,11 @@ body:not(.hero) .intro__grid { visibility: hidden; }
 .intro__glow {
   inset: -18%;
   z-index: 0;
+  /* the radial gradients are already soft — no blur filter, no animated drift:
+     a full-viewport blur re-rasterised every frame is what made scrolling stutter */
   background:
     radial-gradient(40% 38% at 14% 88%, rgba(43, 42, 224, .52), transparent 64%),
     radial-gradient(36% 34% at 90% 8%, rgba(123, 47, 201, .44), transparent 66%);
-  filter: blur(40px);
-  animation: drift 20s ease-in-out infinite alternate;
-}
-
-@keyframes drift {
-  from { transform: translate3d(-1.2%, .8%, 0) scale(1.02); }
-  to   { transform: translate3d(1.4%, -1%, 0) scale(1.07); }
 }
 
 .intro__grid {
@@ -258,6 +251,9 @@ body:not(.hero) .intro__grid { visibility: hidden; }
 }
 
 .intro__noise {
+  /* disabled: the SVG feTurbulence layer + soft-light blend cost far more
+     than the barely visible grain it added */
+  display: none;
   z-index: 2;
   opacity: .05;
   mix-blend-mode: soft-light;
@@ -272,7 +268,6 @@ body:not(.hero) .intro__grid { visibility: hidden; }
   max-width: calc(var(--maxw) + 56px);
   margin: auto;
   padding: 0 28px;
-  animation: nudgeInner 6s cubic-bezier(.4, 0, .2, 1) infinite;
 }
 
 /* --- kicker --- */
@@ -392,9 +387,7 @@ body:not(.hero) .intro__grid { visibility: hidden; }
 .btn--ghost {
   color: #fff;
   border-color: rgba(255, 255, 255, .22);
-  background: rgba(255, 255, 255, .025);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  background: rgba(255, 255, 255, .06);
 }
 .btn--ghost:hover {
   border-color: rgba(255, 255, 255, .55);
@@ -415,14 +408,13 @@ body:not(.hero) .intro__grid { visibility: hidden; }
 .btn--solid:hover .btn__arrow { transform: translateY(2.5px); }
 .btn:active { transform: translateY(0) scale(.985); }
 
-/* hero buttons — one white glass material for Contact · Portfolio · Proposals */
+/* hero buttons — one white glass material for Contact · Portfolio · Proposals
+   (flat translucency only: no backdrop blur, so it costs nothing while scrolling) */
 .intro__actions .btn {
   color: #fff;
-  background: rgba(255, 255, 255, .11);
+  background: rgba(255, 255, 255, .12);
   border: 1px solid rgba(255, 255, 255, .28);
-  backdrop-filter: blur(14px) saturate(150%);
-  -webkit-backdrop-filter: blur(14px) saturate(150%);
-  box-shadow: 0 12px 34px -22px rgba(0, 0, 0, .95), inset 0 1px 0 rgba(255, 255, 255, .18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .24), 0 12px 34px -22px rgba(0, 0, 0, .95);
 }
 .intro__actions .btn:hover {
   color: #fff;
@@ -460,13 +452,12 @@ body:not(.hero) .intro__grid { visibility: hidden; }
 .intro__scroll:hover { color: #fff; }
 .intro__scroll:focus-visible { outline: 2px solid rgba(255, 255, 255, .7); outline-offset: 6px; border-radius: 999px; }
 
-/* every 6s the hint and the intro drift down a little, then settle back */
+/* the hint stays put; only the chevrons flow, as one smooth downward wave */
 .intro__scrollgroup {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 10px;
-  animation: nudge 6s cubic-bezier(.4, 0, .2, 1) infinite;
 }
 
 .intro__scrolltxt { display: block; }
@@ -485,36 +476,20 @@ body:not(.hero) .intro__grid { visibility: hidden; }
   height: 24px;
   color: #fff;
   opacity: .2;
-  animation: chev 1.9s cubic-bezier(.4, 0, .2, 1) infinite;
+  animation: chev 2.2s ease-in-out infinite;
 }
-.intro__scrollchev svg:nth-child(2) { top: 9px; animation-delay: .26s; }
+.intro__scrollchev svg:nth-child(2) { top: 9px; animation-delay: .34s; }
 
+/* two chevrons half a beat apart: a continuous, even wave instead of a 6s jolt */
 @keyframes chev {
-  0%   { opacity: .12; transform: translateY(-2px); }
-  35%  { opacity: .95; transform: translateY(0); }
-  100% { opacity: .10; transform: translateY(6px); }
-}
-
-@keyframes nudge {
-  0%, 80%   { transform: translateY(0); }
-  86%       { transform: translateY(9px); }
-  92%       { transform: translateY(0); }
-  96%       { transform: translateY(4px); }
-  100%      { transform: translateY(0); }
-}
-
-@keyframes nudgeInner {
-  0%, 80%   { transform: translateY(0); }
-  86%       { transform: translateY(5px); }
-  92%       { transform: translateY(0); }
-  96%       { transform: translateY(2px); }
-  100%      { transform: translateY(0); }
+  0%        { opacity: .10; transform: translateY(-3px); }
+  45%       { opacity: .85; transform: translateY(1px); }
+  75%, 100% { opacity: .08; transform: translateY(6px); }
 }
 
 /* once the slides arrive the hint fades and the idle motion stops */
 body:not(.hero) .intro__scroll { opacity: 0; }
-body:not(.hero) .intro__scrollgroup,
-body:not(.hero) .intro__inner { animation-play-state: paused; }
+body:not(.hero) .intro__scrollgroup { animation: none; }
 
 @keyframes rise {
   from { opacity: 0; transform: translateY(20px); }
@@ -550,7 +525,12 @@ main {
   border-radius: 4px;
   overflow: hidden;
   contain: content;
-  box-shadow: 0 14px 40px -26px rgba(0, 0, 0, .9);
+  /* skip paint/layout for slides that are far off screen; the 16:9 ratio keeps
+     every box the same height as the image it holds, so nothing shifts */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 700px;
+  aspect-ratio: 16 / 9;
+  box-shadow: none;
 }
 
 .slide img {
@@ -610,10 +590,8 @@ main {
   padding: 0;
   border: 1px solid var(--line);
   border-radius: 50%;
-  background: rgba(20, 23, 29, .82);
+  background: rgba(16, 18, 24, .94);
   color: var(--ink);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
   cursor: pointer;
   opacity: 0;
   transform: translateY(8px);
@@ -906,10 +884,8 @@ body.hero .totop { opacity: 0 !important; pointer-events: none !important; }
   align-items: center;
   gap: 12px;
   padding: env(safe-area-inset-top) max(18px, env(safe-area-inset-right)) 0 max(18px, env(safe-area-inset-left));
-  background: rgba(10, 11, 14, .86);
+  background: rgba(8, 8, 12, .94);
   border-bottom: 1px solid var(--line);
-  backdrop-filter: saturate(140%) blur(14px);
-  -webkit-backdrop-filter: saturate(140%) blur(14px);
 }
 
 .dbar__back {
@@ -1017,7 +993,10 @@ body.hero .totop { opacity: 0 !important; pointer-events: none !important; }
   border-radius: 4px;
   overflow: hidden;
   contain: content;
-  box-shadow: 0 14px 40px -26px rgba(0, 0, 0, .9);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 700px;
+  aspect-ratio: 16 / 9;
+  box-shadow: none;
 }
 
 .deck__page img,
@@ -1175,12 +1154,12 @@ body.is-guarded .foot {
 
   /* three hero buttons: one row, 48px tall touch targets */
   .intro__actions { gap: 8px; }
-  .intro__actions .btn { flex: 1 1 0; min-width: 0; height: 48px; min-height: 48px; padding: 0 9px; gap: 5px; font-size: 12.5px; letter-spacing: 0; white-space: nowrap; backdrop-filter: blur(10px) saturate(140%); -webkit-backdrop-filter: blur(10px) saturate(140%); }
+  .intro__actions .btn { flex: 1 1 0; min-width: 0; height: 48px; min-height: 48px; padding: 0 9px; gap: 5px; font-size: 12.5px; letter-spacing: 0; white-space: nowrap; }
   .intro__actions .btn svg { width: 11px; height: 11px; flex: none; }
 
   /* quieter compositing while scrolling */
   .slide, .deck__page { box-shadow: none; }
-  .intro__glow { filter: blur(26px); }
+  .intro__glow { filter: none; }
 
   /* modals: safe-area aware, scrollable inside 88svh */
   .cm { padding: calc(10px + env(safe-area-inset-top)) 12px calc(10px + env(safe-area-inset-bottom)); }
