@@ -4,6 +4,7 @@
 
   var body = document.body;
   var bar = document.querySelector('.bar');
+  var intro = document.getElementById('intro');
   var portfolio = document.getElementById('portfolio');
   var modal = document.getElementById('contact');
   var openBtn = document.getElementById('openContact');
@@ -25,14 +26,57 @@
 
   /* ---------------- jump to the 22 slides ---------------- */
 
+  function portfolioY() {
+    if (!portfolio) return 0;
+    return Math.max(0, portfolio.getBoundingClientRect().top + (window.pageYOffset || 0) - (barH() + 14));
+  }
+
   function goPortfolio() {
     if (!portfolio) return;
-    var y = portfolio.getBoundingClientRect().top + (window.pageYOffset || 0) - (barH() + 14);
-    window.scrollTo({ top: Math.max(0, y), behavior: reduced() ? 'auto' : 'smooth' });
+    window.scrollTo({ top: portfolioY(), behavior: reduced() ? 'auto' : 'smooth' });
   }
 
   if (goBtn) goBtn.addEventListener('click', goPortfolio);
   if (scrollHint) scrollHint.addEventListener('click', goPortfolio);
+
+  /* ---------------- scroll past ~40% of the intro → glide into the slides ---------------- */
+
+  var isAutoScrolling = false;
+  var autoTimer = null;
+  var lastY = window.pageYOffset || window.scrollY || 0;
+  var introH = 0;
+  var portY = 0;
+
+  function measure() {
+    introH = intro ? intro.offsetHeight : 0;
+    portY = portfolioY();
+  }
+
+  measure();
+  window.addEventListener('load', measure);
+  window.addEventListener('resize', measure, { passive: true });
+  window.addEventListener('orientationchange', measure, { passive: true });
+
+  function snapToPortfolio() {
+    isAutoScrolling = true;
+    window.clearTimeout(autoTimer);
+    autoTimer = window.setTimeout(function () { isAutoScrolling = false; }, 650);
+    window.scrollTo({ top: portfolioY(), behavior: 'smooth' });
+  }
+
+  window.addEventListener('scroll', function () {
+    var y = window.pageYOffset || window.scrollY || 0;
+    var dy = y - lastY;
+    lastY = y;
+
+    /* only a deliberate downward scroll counts: never pull the page down
+       while the visitor is heading back up, and never twice in a row */
+    if (dy < 2 || isAutoScrolling) return;
+    if (!introH || !portY || reduced()) return;
+    if (body.classList.contains('is-locked')) return;
+
+    if (y >= introH * 0.38 && y < portY - 8) snapToPortfolio();
+  }, { passive: true });
 
   /* ---------------- top bar appears once the slides arrive ---------------- */
 
