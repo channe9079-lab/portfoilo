@@ -16,6 +16,21 @@
   try { slug = new URLSearchParams(location.search).get('id') || ''; } catch (e) { slug = ''; }
   slug = slug.replace(/[^a-z0-9-]/gi, '');
 
+  /* Proposals 목록 번호와 같은 이름표 — 접속 로그 '페이지 / 기획서' 칸에 이 이름으로 남습니다 */
+  var LABELS = {
+    'hosik': '01 호식이두마리치킨',
+    'monami': '02 모나미',
+    'blueclub-plan': '03 서울영상광고제 영크리에이티브 · 기획서',
+    'blueclub-ppm': '03 서울영상광고제 영크리에이티브 · PPM',
+    'blueclub-conti': '03 서울영상광고제 영크리에이티브 · 콘티',
+    'delibetter': '04 한국광고PR실학회',
+    'seoulpass': '05 서울청년문화패스',
+    'innocean': '06 2024 INNOCEAN S.O.S',
+    'zigbang': '07 2026 제일기획 아이디어 페스티벌',
+    'ringle': '08 2026 링글 서비스 기획&마케팅 공모전',
+    'daehong': '09 2026 DCA 대홍 크리에이티브 어워드'
+  };
+
   var pages = [];
   var tops = [];
   var bottoms = [];
@@ -164,6 +179,11 @@
     if (brandEl) brandEl.textContent = info.title;
     if (kindEl) kindEl.textContent = info.kind;
     if (countEl) countEl.innerHTML = '<b>1</b> / ' + total;
+
+    /* 접속 로그: 어떤 기획서를 열었는지 1회 기록 */
+    try {
+      if (window.PCTrack) window.PCTrack.page(LABELS[slug] || info.title, '기획서 열람');
+    } catch (e) {}
 
     var frag = document.createDocumentFragment();
     for (var i = 1; i <= total; i++) {

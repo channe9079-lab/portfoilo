@@ -95,7 +95,16 @@
 
   /* ---------------- top bar appears once the slides arrive ---------------- */
 
-  function setHeroState(isHero) { body.classList.toggle('hero', isHero); }
+  var slideLogged = false;
+
+  function setHeroState(isHero) {
+    body.classList.toggle('hero', isHero);
+    /* 첫 스크롤로 슬라이드가 화면에 들어온 순간 1회만 기록 */
+    if (!isHero && !slideLogged) {
+      slideLogged = true;
+      try { if (window.PCTrack) window.PCTrack.event('포트폴리오 슬라이드 진입'); } catch (e) {}
+    }
+  }
 
   if (portfolio && 'IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (entries) {
@@ -125,6 +134,11 @@
 
   function openModal(m) {
     if (!m) return;
+    try {
+      if (window.PCTrack) {
+        window.PCTrack.event(m.id === 'proposals' ? 'Proposals 열기' : 'Contact 열기');
+      }
+    } catch (err) {}
     lastFocus = document.activeElement;
     m.classList.add('is-open');
     m.setAttribute('aria-hidden', 'false');
