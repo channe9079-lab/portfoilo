@@ -172,7 +172,7 @@
       fig.id = 'p' + i;
 
       var img = document.createElement('img');
-      img.src = './decks/' + slug + '/' + pad(i) + '.webp';
+      img.src = './decks/' + slug + '/' + pad(i) + '.webp?v=2';
       img.width = info.w || 1600;
       img.height = info.h || 900;
       img.alt = info.title + ' ' + info.kind + ' ' + i + '페이지';
