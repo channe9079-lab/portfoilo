@@ -31,8 +31,13 @@
     return Math.max(0, portfolio.getBoundingClientRect().top + (window.pageYOffset || 0) - (barH() + 14));
   }
 
+  var navLockUntil = 0;
+
+  function lockNav(ms) { navLockUntil = Date.now() + (ms || 900); }
+
   function goPortfolio() {
     if (!portfolio) return;
+    lockNav(1000);
     window.scrollTo({ top: portfolioY(), behavior: reduced() ? 'auto' : 'smooth' });
   }
 
@@ -60,11 +65,14 @@
 
   function glideTo(top) {
     isAutoScrolling = true;
+    lockNav(800);
     window.clearTimeout(autoTimer);
     autoTimer = window.setTimeout(function () { isAutoScrolling = false; }, 650);
     /* cached target: no layout read inside the scroll handler */
     window.scrollTo({ top: top, behavior: 'smooth' });
   }
+
+  document.addEventListener('portfolio:navigate', function () { lockNav(1500); });
 
   window.addEventListener('scroll', function () {
     var y = window.pageYOffset || window.scrollY || 0;
@@ -72,6 +80,7 @@
     lastY = y;
 
     if (isAutoScrolling || Math.abs(dy) < 2) return;
+    if (Date.now() < navLockUntil) return;
     if (!introH || !portY || reduced()) return;
     if (body.classList.contains('is-locked')) return;
 

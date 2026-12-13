@@ -195,10 +195,17 @@
 
   /* ---------- jump menu ---------- */
 
+  /* tell the hero watcher that a deliberate jump is in progress, so the
+     intro/slides auto-glide never hijacks a menu or keyboard jump */
+  function announceJump() {
+    try { document.dispatchEvent(new CustomEvent('portfolio:navigate')); } catch (e) {}
+  }
+
   if (jump) {
     jump.addEventListener('change', function () {
       var target = document.getElementById(jump.value);
       if (target) {
+        announceJump();
         target.scrollIntoView({ behavior: 'smooth', block: 'start' });
         jump.blur();
       }
@@ -210,6 +217,7 @@
   if (totop) {
     totop.addEventListener('click', function () {
       var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      announceJump();
       window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
     });
   }
@@ -218,6 +226,7 @@
 
   function goTo(i) {
     var n = Math.max(0, Math.min(slides.length - 1, i));
+    announceJump();
     slides[n].scrollIntoView({
       behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
       block: 'start'
