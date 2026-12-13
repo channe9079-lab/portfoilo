@@ -61,7 +61,8 @@
     isAutoScrolling = true;
     window.clearTimeout(autoTimer);
     autoTimer = window.setTimeout(function () { isAutoScrolling = false; }, 650);
-    window.scrollTo({ top: portfolioY(), behavior: 'smooth' });
+    /* cached value from measure(): no layout read inside the scroll handler */
+    window.scrollTo({ top: portY, behavior: 'smooth' });
   }
 
   window.addEventListener('scroll', function () {

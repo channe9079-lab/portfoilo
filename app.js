@@ -155,6 +155,44 @@
 
   window.addEventListener('load', measure);
 
+  /* ---------- warm the rest of the slides so nothing decodes mid-scroll ---------- */
+
+  (function warmSlides() {
+    if (!slides.length) return;
+
+    function warm(el) {
+      var img = el.querySelector('img');
+      if (!img) return Promise.resolve();
+      img.loading = 'eager';
+      if (img.decode) return img.decode().catch(function () {});
+      return new Promise(function (res) {
+        if (img.complete) return res();
+        img.addEventListener('load', res, { once: true });
+        img.addEventListener('error', res, { once: true });
+      });
+    }
+
+    var i = 6; /* the first six are eager in the markup */
+
+    function step() {
+      if (i >= slides.length) return;
+      warm(slides[i++]).then(function () {
+        window.setTimeout(step, 60);
+      });
+    }
+
+    function start() {
+      if ('requestIdleCallback' in window) {
+        window.requestIdleCallback(step, { timeout: 1200 });
+      } else {
+        window.setTimeout(step, 200);
+      }
+    }
+
+    if (document.readyState === 'complete') start();
+    else window.addEventListener('load', start);
+  })();
+
   /* ---------- jump menu ---------- */
 
   if (jump) {
