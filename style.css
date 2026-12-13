@@ -425,7 +425,7 @@ body:not(.hero) .intro__grid { visibility: hidden; }
   letter-spacing: .32em;
   text-transform: uppercase;
   cursor: pointer;
-  animation: rise 1s .7s both cubic-bezier(.2, .8, .2, 1);
+  animation: rise 1s .7s backwards cubic-bezier(.2, .8, .2, 1);
   transition: color .3s ease, opacity .45s ease;
 }
 .intro__scroll:hover { color: #fff; }
