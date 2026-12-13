@@ -30,12 +30,35 @@
     return best;
   }
 
+  /* ---------- jump menu: nearest listed section at or above this slide ---------- */
+  var jumpTargets = [];
+  if (jump) {
+    for (var oi = 0; oi < jump.options.length; oi++) {
+      var m = /^slide-(\d+)$/.exec(jump.options[oi].value);
+      if (m) jumpTargets.push({ value: jump.options[oi].value, n: parseInt(m[1], 10) });
+    }
+    jumpTargets.sort(function (a, b) { return a.n - b.n; });
+  }
+
+  function jumpValueFor(i) {
+    if (!jumpTargets.length) return null;
+    var n = i + 1;
+    var pick = jumpTargets[0].value;
+    for (var k = 0; k < jumpTargets.length; k++) {
+      if (jumpTargets[k].n <= n) pick = jumpTargets[k].value;
+    }
+    return pick;
+  }
+
   function render() {
     var i = nearestIndex();
     if (i !== current) {
       current = i;
       if (count) count.innerHTML = '<b>' + (i + 1) + '</b> / ' + total;
-      if (jump) jump.value = slides[i].id;
+      if (jump) {
+        var jv = jumpValueFor(i);
+        if (jv) jump.value = jv;
+      }
       if (history.replaceState) {
         history.replaceState(null, '', '#' + slides[i].id);
       }
